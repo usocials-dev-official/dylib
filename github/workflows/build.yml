@@ -1,1 +1,20 @@
-
+name: Build iOS Dylib
+on: [push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Dylib
+        run: |
+          xcrun --sdk iphoneos clang -dynamiclib \
+            -arch arm64 \
+            -mios-version-min=15.0 \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -install_name @rpath/libMyLib.dylib \
+            -o libMyLib.dylib \
+            my_code.c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libMyLib
+          path: libMyLib.dylib
